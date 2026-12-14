@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bagage cabine par compagnie</title>
+<meta name="claude:search" content="Application pour connaître les dimensions et le poids autorisés des bagages cabine selon la compagnie aérienne. On choisit une compagnie et un grand panneau d'aéroport affiche ses dimensions, avec un lien propre à chaque compagnie. On peut aussi saisir les mesures de sa valise pour voir quelles compagnies l'acceptent. Style signalétique d'aéroport, jaune sur noir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121314);--card:light-dark(#fff,#1d1f21);--ink:light-dark(#141414,#f2f2ee);--mut:light-dark(#5d5f63,#a4a7ab);--line:light-dark(#dcdad2,#33363a);--sign:#141414;--y:#ffcc00;--ok:light-dark(#0b7a3b,#4fd286);--warn:light-dark(#9a6200,#ffcc00);--no:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sign);color:#fff;padding:18px 0 28px}
+.brand{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand h1{font-size:clamp(22px,3vw,28px);color:#cfcfcf;font-weight:600}
+.pick{position:relative;flex:1 1 300px;max-width:460px}
+.pick select{appearance:none;width:100%;height:56px;border:2px solid var(--y);background:#1f1f1f;color:#fff;border-radius:10px;padding:0 48px 0 16px;font-size:20px;font-weight:600;cursor:pointer}
+.pick::after{content:"";position:absolute;right:18px;top:22px;width:10px;height:10px;border:solid var(--y);border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}
+.board{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:780px){.board{grid-template-columns:minmax(0,1fr)}}
+.board h2{font-size:clamp(44px,8vw,76px);color:var(--y)}
+.board .cat{color:#bdbdbd;margin-top:4px}
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:460px){.panes{grid-template-columns:minmax(0,1fr)}}
+.pane{border-top:4px solid var(--y);background:#1f1f1f;border-radius:0 0 10px 10px;padding:12px 14px 14px}
+.pane.off{border-top-color:#555}
+.pane h3{font:600 15px Barlow,sans-serif;color:#cfcfcf;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pane .big{font-size:clamp(34px,5vw,46px);color:#fff;margin-top:6px;white-space:nowrap}
+.pane .big small{font-size:.5em;color:#bdbdbd}
+.pane .kg{font-size:18px;font-weight:600;color:var(--y);margin-top:4px}
+.pane .big.nod{font-size:24px;white-space:normal;color:#cfcfcf;padding-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--y);color:#141414}
+.bnote{margin:14px 0 0;color:#ddd;max-width:60ch}
+.share{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#9a9a9a;font-size:14px}
+.share button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #555;background:none;color:#eee;cursor:pointer}
+.share button:hover{border-color:var(--y);color:var(--y)}
+.pic svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Bagage cabine</h1>
+      <label class="pick"><span hidden>Compagnie aérienne</span><select id="sel" aria-label="Choisissez votre compagnie"></select></label>
+    </div>
+    <div class="board">
+      <div>
+        <h2 id="bName"></h2>
+        <div class="cat"><span id="bCat"></span> · vérifié le 14 décembre 2026</div>
+        <div class="panes" id="bPanes"></div>
+        <p class="bnote" id="bNote"></p>
+        <div class="share"><button type="button" id="copy">Copier le lien de cette compagnie</button><span id="copied" aria-live="polite"></span></div>
+      </div>
+      <div class="pic"><svg id="gab" viewBox="0 0 460 320" role="img" aria-label="Gabarits de bagage à l'échelle"></svg></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.chk{background:var(--card);border-bottom:1px solid var(--line);padding:22px 0}
+.chk h2{font-size:30px}
+.chk p{margin:4px 0 14px;color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px}
+@media(max-width:460px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form input{width:100%;height:50px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 10px;font-size:20px;font-weight:600}
+.form input:focus{border-color:var(--y);outline:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:14px}
+.presets button:hover{border-color:var(--ink)}
+.verdict{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:14px}
+.verdict .big{font-size:40px}
+.verdict .here{font-weight:600;font-size:18px}
+.ok{color:var(--ok)}.no{color:var(--no)}.wa{color:var(--warn)}
+</style>
+<section class="chk">
+  <div class="wrap">
+    <h2>Votre valise passe-t-elle&nbsp;?</h2>
+    <p>Mesures roulettes et poignées comprises.</p>
+    <form class="form" id="f">
+      <label>Hauteur (cm)<input id="h" type="number" inputmode="decimal" min="0" step="0.5"></label>
+      <label>Largeur (cm)<input id="w" type="number" inputmode="decimal" min="0" step="0.5"></label>
+      <label>Profondeur (cm)<input id="d" type="number" inputmode="decimal" min="0" step="0.5"></label>
+      <label>Poids (kg)<input id="kg" type="number" inputmode="decimal" min="0" step="0.1" placeholder="facultatif"></label>
+    </form>
+    <div class="presets" id="pre"></div>
+    <div class="verdict"><span class="here" id="here"></span><span class="big" id="cnt"></span><span id="cntTxt"></span></div>
+  </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{flex:1 1 220px;height:46px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:0 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--sign);color:var(--y);border-color:var(--sign)}
+main{padding:20px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.al{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.al:hover{border-color:var(--mut)}
+.al[aria-current=true]{border:2px solid var(--y);box-shadow:0 0 0 2px var(--sign) inset}
+.al h3{font-size:26px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.al h3 small{font:600 14px Barlow,sans-serif}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.row b{font-weight:600}
+.row .dim{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;white-space:nowrap}
+.row .sub{color:var(--mut);font-size:14px;grid-column:1/-1}
+.row .tag{margin-left:6px;vertical-align:2px}
+.empty{color:var(--mut);padding:30px 0}
+.src{margin-top:28px;font-size:14px;color:var(--mut);max-width:80ch}
+</style>
+<div class="bar"><div class="wrap">
+  <input id="q" type="search" placeholder="Rechercher une compagnie…" aria-label="Rechercher une compagnie">
+  <div class="chips" id="cat"></div>
+</div></div>
+<main><div class="wrap">
+  <div class="grid" id="list"></div>
+  <p class="src"><b>Dernière vérification : 14 décembre 2026.</b> Données vérifiées chaque mois sur les sites des compagnies et des comparatifs récents. Les règles changent souvent et dépendent du tarif, de la classe et de la ligne : vérifiez toujours votre confirmation de réservation avant de partir. Un accord européen provisoire sur un petit bagage gratuit standard a été trouvé en juin 2026, mais il ne s'applique qu'après son adoption formelle.</p>
+</div></main>
+
+<script>
+{
+// [nom, catégorie, petit sac [L,l,p], poids petit sac, valise cabine [L,l,p], poids cabine, inclus (1 oui, 0 option payante, 2 selon tarif), note]
+const A=[
+["Air France","europe",[40,30,15],null,[55,35,25],12,1,"12 kg au total (valise + accessoire). Affaires : 2 bagages, 18 kg au total."],
+["KLM","europe",[40,30,15],null,[55,35,25],12,1,"12 kg au total (valise + accessoire). Affaires : 2 bagages, 18 kg au total."],
+["Transavia","lowcost",[40,30,20],10,[55,40,25],10,2,"Valise incluse en tarifs Smart et Max, en option sinon. 10 kg au total pour les deux bagages."],
+["Ryanair","lowcost",[40,30,20],null,[55,40,20],10,0,"Valise cabine avec l'option Priorité & 2 bagages cabine."],
+["easyJet","lowcost",[45,36,20],15,[56,45,25],15,0,"Grand bagage avec easyJet Plus, Flexi, Up Front ou Extra Legroom. Vous devez pouvoir le soulever seul."],
+["Vueling","lowcost",[40,30,20],null,[55,40,20],10,2,"Valise incluse dans certains tarifs (Optima, TimeFlex), en option avec Basic."],
+["Volotea","lowcost",[40,30,20],null,[55,40,20],10,0,"10 kg au total pour les deux bagages. Valise en option."],
+["Wizz Air","lowcost",[40,30,20],10,[55,40,23],10,0,"Valise cabine uniquement avec WIZZ Priority."],
+["Eurowings","lowcost",[40,30,25],null,[55,40,23],8,2,"Tarif Basic : petit sac seulement. Valise incluse à partir de Smart."],
+["Norwegian","lowcost",[38,30,20],null,[55,40,23],10,2,"Valise incluse à partir de LowFare+. 10 kg au total."],
+["Jet2","lowcost",null,null,[56,45,25],10,1,"Un sac à main ou une sacoche d'ordinateur en plus."],
+["Pegasus","lowcost",[40,30,15],null,[55,40,20],8,2,"Le tarif Basic peut limiter au petit sac."],
+["Lufthansa","europe",[40,30,10],null,[55,40,23],8,2,"Economy Basic (court et moyen-courrier) : petit sac seulement. Valise incluse dès Economy Light."],
+["Swiss","europe",[40,30,10],null,[55,40,23],8,2,"Les tarifs les plus bas peuvent exclure la valise cabine."],
+["Austrian","europe",[40,30,10],null,[55,40,23],8,2,"Les tarifs les plus bas peuvent exclure la valise cabine."],
+["Brussels Airlines","europe",[40,30,10],null,[55,40,23],8,2,"Les tarifs les plus bas peuvent exclure la valise cabine."],
+["British Airways","europe",[40,30,15],23,[56,45,25],23,1,"La franchise la plus généreuse : 23 kg par pièce."],
+["Iberia","europe",[40,30,15],null,[56,40,25],10,2,"Le tarif Basic court-courrier peut limiter au petit sac."],
+["Aer Lingus","europe",[33,25,20],null,[55,40,24],10,2,"Tarif Saver : petit sac seulement, valise avec Priority ou tarifs supérieurs."],
+["ITA Airways","europe",[40,30,15],null,[55,35,25],8,1,""],
+["TAP Air Portugal","europe",[40,30,15],null,[55,40,20],8,2,"Le tarif Discount peut limiter au petit sac."],
+["SAS","europe",[40,30,15],null,[55,40,23],8,2,"SAS Go Light : vérifiez votre tarif."],
+["Finnair","europe",[40,30,15],null,[56,45,25],8,1,""],
+["Turkish Airlines","europe",[40,30,15],null,[55,40,23],8,1,"Le poids est souvent contrôlé à l'enregistrement."],
+["Air Europa","europe",[40,30,15],null,[55,35,25],10,1,""],
+["Royal Air Maroc","europe",[40,30,15],2,[55,40,25],10,1,"Affaires : valise cabine jusqu'à 12 kg. L'accessoire va obligatoirement sous le siège."],
+["Air Algérie","europe",null,null,[55,35,25],null,1,"Poids : consultez la compagnie."],
+["Air Caraïbes","monde",null,null,[55,35,25],12,1,""],
+["Emirates","monde",null,null,[55,38,20],7,1,"Poids contrôlé de façon assez stricte. Affaires et Première : 2 pièces."],
+["Qatar Airways","monde",null,null,[50,37,25],7,1,"Poids contrôlé de façon assez stricte."],
+["Etihad","monde",null,null,[56,36,23],7,1,""],
+["Air Canada","monde",[43,33,16],null,[55,40,23],null,2,"Pas de poids imposé. Tarif Basic : petit sac seulement sur certaines lignes."],
+["American Airlines","monde",[45,35,20],null,[56,36,23],null,1,"Pas de poids imposé."],
+["Delta","monde",null,null,[56,35,23],null,1,"Pas de poids imposé. Objet personnel inclus pour tous les tarifs, même Basic."],
+["United","monde",[43,25,22],null,[56,35,22],null,2,"Basic Economy : objet personnel seulement sur la plupart des lignes."],
+["Cathay Pacific","monde",null,null,[56,36,23],7,1,""],
+["Japan Airlines","monde",null,null,[55,40,25],10,1,"10 kg au total pour la valise et l'objet personnel."],
+["ANA","monde",[40,30,20],null,[55,40,25],10,1,"10 kg au total pour la valise et le bagage sous le siège."],
+["Air China","monde",null,null,[55,40,20],5,1,""]
+];
+const CATS=[["tout","Toutes"],["lowcost","Low-cost"],["europe","Europe"],["monde","Long-courrier"]];
+const CATN={lowcost:"Compagnie low-cost",europe:"Compagnie européenne",monde:"Long-courrier"};
+const PRE=[["Sac sous siège 40×30×20",[40,30,20]],["Sac sous siège 40×30×15",[40,30,15]],["Valise 55×40×20",[55,40,20]],["Valise 55×35×25",[55,35,25]],["Valise 55×40×23",[55,40,23]]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=n=>n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const fmt=a=>a.join(" × ");
+const sorted=[...A].sort((a,b)=>a[0].localeCompare(b[0],"fr"));
+let cat="tout",cur=0;
+const st={h:55,w:40,d:20,kg:""};
+try{Object.assign(st,JSON.parse(localStorage.getItem("cabine")||"{}"));cat=localStorage.getItem("cabineCat")||"tout";const s=localStorage.getItem("cabineAl");if(s){const i=A.findIndex(a=>slug(a[0])===s);if(i>=0)cur=i}}catch(e){}
+["h","w","d","kg"].forEach(k=>$(k).value=st[k]);
+
+const bag=()=>{const v=["h","w","d"].map(k=>parseFloat($(k).value));return v.every(x=>x>0)?v:null};
+const kgv=()=>{const x=parseFloat($("kg").value);return x>0?x:null};
+const fits=(b,l)=>{if(!b||!l)return false;const x=[...b].sort((a,c)=>c-a),y=[...l].sort((a,c)=>c-a);return x.every((v,i)=>v<=y[i])};
+const wok=(k,lim)=>k==null||lim==null||k<=lim;
+function check(a,b,k){
+  const[,,s,sw,c,cw,inc]=a;
+  if(!b)return null;
+  if(s&&fits(b,s)&&wok(k,sw))return{c:"ok",t:"Passe sous le siège (gratuit)",lvl:2};
+  if(fits(b,c)&&wok(k,cw)){
+    if(inc===1)return{c:"ok",t:"Passe en valise cabine",lvl:2};
+    return{c:"wa",t:inc===0?"Passe, avec option payante":"Passe, selon votre tarif",lvl:1};
+  }
+  if(fits(b,c))return{c:"no",t:"Trop lourd ("+cw+" kg max)",lvl:0};
+  return{c:"no",t:"Trop grand",lvl:0};
+}
+
+$("sel").innerHTML=sorted.map(a=>`<option value="${A.indexOf(a)}">${esc(a[0])}</option>`).join("");
+$("pre").innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join("");
+$("cat").innerHTML=CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join("");
+
+// gabarits à l'échelle : valise cabine, petit sac, et votre bagage en contour
+function drawGab(a,b){
+  const[,,s,,c]=a,S=4,base=292,x0=40;
+  const H=x=>Math.min(x,70)*S;
+  const box=(d,x,col,fill,label,dash)=>{const[h,w,p]=[...d];const hh=H(h),ww=Math.min(w,60)*S,pp=Math.min(p,40)*S*.45;const y=base-hh;
+    return `<path d="M${x} ${y} l${pp} ${-pp*.55} h${ww} v${hh} l${-pp} ${pp*.55}z" fill="${fill}" opacity=".55"/>
+<path d="M${x+ww} ${y} l${pp} ${-pp*.55} v${hh} l${-pp} ${pp*.55}" fill="none" stroke="${col}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/>
+<path d="M${x} ${y} l${pp} ${-pp*.55} h${ww}" fill="none" stroke="${col}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/>
+<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="6" fill="${dash?'none':fill}" stroke="${col}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':''}/>
+${label?`<text x="${x+ww/2}" y="${y+hh/2+6}" text-anchor="middle" fill="${col}" font-size="17" font-weight="700" font-family="Barlow Condensed">${label}</text>`:""}`;};
+  let o=`<line x1="10" y1="${base}" x2="450" y2="${base}" stroke="#444" stroke-width="2"/>`;
+  o+=box(c,x0,"#ffcc00","#2b2715","Valise cabine");
+  o+=`<path d="M${x0+Math.min(c[1],60)*S*.32} ${base-H(c[0])} v-18 h${Math.min(c[1],60)*S*.36} v18" fill="none" stroke="#ffcc00" stroke-width="4"/>`;
+  if(s)o+=box(s,x0+Math.min(c[1],60)*S+Math.min(c[2],40)*S*.45+28,"#ffffff","#2a2a2a","Sous le siège");
+  if(b)o+=box(b,x0,"#ff7a70","none","",true);
+  o+=`<text x="12" y="20" fill="#9a9a9a" font-size="13" font-family="Barlow">À l'échelle${b?" · en pointillés : votre bagage":""}</text>`;
+  $("gab").innerHTML=o;
+}
+
+function board(){
+  const a=A[cur],[n,ct,s,sw,c,cw,inc,note]=a;
+  $("sel").value=cur;
+  $("bName").textContent=n;
+  $("bCat").textContent=CATN[ct];
+  const tag=inc===0?'<span class="tag">option payante</span>':inc===2?'<span class="tag">selon tarif</span>':'<span class="tag">incluse</span>';
+  $("bPanes").innerHTML=(s?`<div class="pane"><h3>Bagage sous le siège <span class="tag">gratuit</span></h3><div class="big">${fmt(s)} <small>cm</small></div><div class="kg">${sw?sw+" kg max":"Poids non précisé"}</div></div>`
+    :`<div class="pane"><h3>Bagage sous le siège <span class="tag">gratuit</span></h3><div class="big nod">Aucune dimension publiée</div><div class="kg">Doit tenir sous le siège devant vous</div></div>`)
+   +`<div class="pane"><h3>Valise cabine ${tag}</h3><div class="big">${fmt(c)} <small>cm</small></div><div class="kg">${cw?cw+" kg max":"Pas de poids imposé"}</div></div>`;
+  $("bNote").textContent=note||"Dimensions roulettes et poignées comprises.";
+  drawGab(a,bag());
+}
+
+function render(){
+  const b=bag(),k=kgv(),q=$("q").value.trim().toLowerCase();
+  board();
+  const all=A.map(a=>check(a,b,k));
+  const me=all[cur];
+  $("here").innerHTML=me?`Chez ${esc(A[cur][0])} : <span class="${me.c}">${esc(me.t)}</span>.`:"";
+  if(b){
+    $("cnt").textContent=all.filter(r=>r.lvl==2).length+"/"+A.length;
+    const opt=all.filter(r=>r.lvl==1).length;
+    $("cntTxt").textContent="compagnies l'acceptent sans supplément"+(opt?`, ${opt} de plus avec une option ou selon le tarif.`:".");
+  }else{$("cnt").textContent="";$("cntTxt").textContent="Entrez les trois dimensions pour voir le résultat."}
+  const rows=A.map((a,i)=>({a,i,r:all[i]})).filter(({a})=>(cat==="tout"||a[1]===cat)&&a[0].toLowerCase().includes(q));
+  $("list").innerHTML=rows.length?rows.map(({a,i,r})=>{
+    const[n,,s,sw,c,cw,inc]=a;
+    const tag=inc===0?'<span class="tag">option payante</span>':inc===2?'<span class="tag">selon tarif</span>':"";
+    return `<button type="button" class="al" data-i="${i}" aria-current="${i===cur}"><h3>${esc(n)}${r?`<small class="${r.c}">${r.c==="ok"?"✓ ":r.c==="no"?"✗ ":"● "}${esc(r.t)}</small>`:""}</h3>
+<div class="row"><b>Sous le siège</b><span class="dim">${s?fmt(s)+" cm":"—"}</span><span class="sub">${s?"Gratuit"+(sw?" · "+sw+" kg max":""):"Gratuit · aucune dimension publiée, doit tenir sous le siège"}</span></div>
+<div class="row"><b>Valise cabine${tag}</b><span class="dim">${fmt(c)} cm</span><span class="sub">Coffre à bagages · ${cw?cw+" kg max":"poids non imposé"}</span></div></button>`}).join(""):`<p class="empty">Aucune compagnie ne correspond à « ${esc(q)} ».</p>`;
+  try{localStorage.setItem("cabine",JSON.stringify({h:$("h").value,w:$("w").value,d:$("d").value,kg:$("kg").value}));localStorage.setItem("cabineCat",cat);localStorage.setItem("cabineAl",slug(A[cur][0]))}catch(e){}
+}
+
+function choose(i,scroll){
+  cur=i;
+  const h="#"+slug(A[i][0]);
+  if(location.hash!==h){try{history.replaceState(null,"",h)}catch(e){location.hash=h}}
+  render();
+  if(scroll)window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+}
+function fromHash(){const s=location.hash.slice(1);const i=A.findIndex(a=>slug(a[0])===s);if(i>=0){cur=i;return true}return false}
+
+$("sel").addEventListener("change",e=>choose(+e.target.value,false));
+$("list").addEventListener("click",e=>{const el=e.target.closest(".al");if(el)choose(+el.dataset.i,true)});
+$("f").addEventListener("input",render);
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("q").addEventListener("input",render);
+$("pre").addEventListener("click",e=>{const i=e.target.dataset.i;if(i==null)return;const[h,w,d]=PRE[i][1];$("h").value=h;$("w").value=w;$("d").value=d;render()});
+$("cat").addEventListener("click",e=>{const c=e.target.dataset.c;if(!c)return;cat=c;document.querySelectorAll("#cat button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===c));render()});
+$("copy").addEventListener("click",async()=>{
+  const url=location.href.split("#")[0]+"#"+slug(A[cur][0]);
+  try{await navigator.clipboard.writeText(url);$("copied").textContent="Lien copié."}catch(e){$("copied").textContent=url}
+});
+window.addEventListener("hashchange",()=>{if(fromHash())render()});
+fromHash();
+render();
+}
+</script>
+</body>
+</html>
