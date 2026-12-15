@@ -62,7 +62,7 @@ footer b{color:var(--y)}
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <h1>Bagage cabine <span class="ver">v1.5</span></h1>
+      <h1>Bagage cabine <span class="ver">v1.6</span></h1>
       <label class="pick"><span hidden>Compagnie aérienne</span><select id="sel" aria-label="Choisissez votre compagnie"></select></label>
     </div>
     <div class="board">
@@ -142,7 +142,7 @@ main{padding:20px 0 40px}
   <p class="src"><b>Dernière vérification : 14 décembre 2026.</b> Données vérifiées chaque mois sur les sites des compagnies et des comparatifs récents. Les règles changent souvent et dépendent du tarif, de la classe et de la ligne : vérifiez toujours votre confirmation de réservation avant de partir. Un accord européen provisoire sur un petit bagage gratuit standard a été trouvé en juin 2026, mais il ne s'applique qu'après son adoption formelle.</p>
 </div></main>
 <footer><div class="wrap">
-  <p style="margin:0"><b>Bagage cabine — version 1.5</b> · 15 décembre 2026</p>
+  <p style="margin:0"><b>Bagage cabine — version 1.6</b> · 15 décembre 2026</p>
   <p style="margin:8px 0 0;max-width:80ch">© 2026 Franck MARTIN. Cette application a été créée par Franck MARTIN et lui appartient. Elle ne peut pas être copiée, reproduite, partagée ou diffusée sans son accord écrit préalable.</p>
 </div></footer>
 
@@ -299,6 +299,7 @@ $("copy").addEventListener("click",async()=>{
 window.addEventListener("hashchange",()=>{if(fromHash())render()});
 fromHash();
 render();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname.endsWith("netlify.app")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
 </script>
 </body>
