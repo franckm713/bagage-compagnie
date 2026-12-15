@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bagage cabine par compagnie</title>
-<meta name="claude:search" content="Application pour connaître les dimensions et le poids autorisés des bagages cabine selon la compagnie aérienne. On choisit une compagnie et un grand panneau d'aéroport affiche ses dimensions, avec un lien propre à chaque compagnie. On peut aussi saisir les mesures de sa valise pour voir quelles compagnies l'acceptent. Style signalétique d'aéroport, jaune sur noir.">
+<meta name="claude:search" content="Application de Franck MARTIN pour connaître les dimensions et le poids autorisés des bagages cabine selon la compagnie aérienne. On choisit une compagnie et un grand panneau d'aéroport affiche ses dimensions, avec un lien propre à chaque compagnie. On peut aussi saisir les mesures de sa valise pour voir quelles compagnies l'acceptent. Style signalétique d'aéroport, jaune sur noir.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9IiNmZmNjMDAiLz4KPHBhdGggZD0iTTE5NiAxNTB2LTM0YTI0IDI0IDAgMCAxIDI0LTI0aDcyYTI0IDI0IDAgMCAxIDI0IDI0djM0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNDE0MTQiIHN0cm9rZS13aWR0aD0iMzAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIxMzYiIHk9IjE0NiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyNTAiIHJ4PSIzNCIgZmlsbD0iIzE0MTQxNCIvPgo8cGF0aCBkPSJNMjAwIDE4NnYxNzBNMjU2IDE4NnYxNzBNMzEyIDE4NnYxNzAiIHN0cm9rZT0iI2ZmY2MwMCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxjaXJjbGUgY3g9IjE4MiIgY3k9IjQxOCIgcj0iMjAiIGZpbGw9IiMxNDE0MTQiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSI0MTgiIHI9IjIwIiBmaWxsPSIjMTQxNDE0Ii8+Cjwvc3ZnPgo=">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-title" content="Bagage cabine">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -16,6 +22,11 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 button,input,select{font:inherit}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22360%22%20height%3D%22220%22%3E%3Ctext%20x%3D%22180%22%20y%3D%22120%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate%28-28%20180%20110%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20fill%3D%22%23808080%22%20fill-opacity%3D%22.16%22%3E%C2%A9%20Franck%20MARTIN%20%C2%B7%20Bagage%20cabine%3C/text%3E%3C/svg%3E") repeat}
+.ver{display:inline-block;font:600 13px Barlow,sans-serif;padding:2px 8px;border-radius:4px;border:1px solid #555;color:#cfcfcf;margin-left:8px;vertical-align:4px}
+.own{margin:10px 0 0;font-size:13px;color:#9a9a9a}
+footer{background:var(--sign);color:#cfcfcf;padding:22px 0 28px;font-size:14px}
+footer b{color:var(--y)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,7 +62,7 @@ button,input,select{font:inherit}
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <h1>Bagage cabine</h1>
+      <h1>Bagage cabine <span class="ver">v1.5</span></h1>
       <label class="pick"><span hidden>Compagnie aérienne</span><select id="sel" aria-label="Choisissez votre compagnie"></select></label>
     </div>
     <div class="board">
@@ -61,6 +72,7 @@ button,input,select{font:inherit}
         <div class="panes" id="bPanes"></div>
         <p class="bnote" id="bNote"></p>
         <div class="share"><button type="button" id="copy">Copier le lien de cette compagnie</button><span id="copied" aria-live="polite"></span></div>
+        <p class="own">© Franck MARTIN — Application créée par Franck MARTIN. Partage interdit sans son accord.</p>
       </div>
       <div class="pic"><svg id="gab" viewBox="0 0 460 320" role="img" aria-label="Gabarits de bagage à l'échelle"></svg></div>
     </div>
@@ -129,6 +141,10 @@ main{padding:20px 0 40px}
   <div class="grid" id="list"></div>
   <p class="src"><b>Dernière vérification : 14 décembre 2026.</b> Données vérifiées chaque mois sur les sites des compagnies et des comparatifs récents. Les règles changent souvent et dépendent du tarif, de la classe et de la ligne : vérifiez toujours votre confirmation de réservation avant de partir. Un accord européen provisoire sur un petit bagage gratuit standard a été trouvé en juin 2026, mais il ne s'applique qu'après son adoption formelle.</p>
 </div></main>
+<footer><div class="wrap">
+  <p style="margin:0"><b>Bagage cabine — version 1.5</b> · 15 décembre 2026</p>
+  <p style="margin:8px 0 0;max-width:80ch">© 2026 Franck MARTIN. Cette application a été créée par Franck MARTIN et lui appartient. Elle ne peut pas être copiée, reproduite, partagée ou diffusée sans son accord écrit préalable.</p>
+</div></footer>
 
 <script>
 {
